@@ -128,6 +128,16 @@ void sdBegin() {
     sdInfo = "No card found. On this panel it needs to be FAT32.";
     return;
   }
+#elif defined(MESHTOP_BOARD_BASIC)
+  // CrowPanel 7.0" (basic) microSD: SCK 12, MISO 13, MOSI 11, CS 10 (Elecrow lesson 3). No switches on this panel.
+  if (!sdSpi.begin(12, 13, 11, 10)) return;
+  if (!SDFS.begin(10, sdSpi, 40000000, "/sd", 8)) {  // up to 8 open files: packs stay open
+    sdSpi.end();
+    Serial.println("[sd] no card, or it isn't FAT32 / exFAT");
+    std::lock_guard<std::mutex> g(sdInfoMtx);
+    sdInfo = "No card found. It needs to be FAT32 or exFAT.";
+    return;
+  }
 #else
   // CrowPanel Advance 7" microSD: SCK 5, MISO 4, MOSI 6, CS 0 (Elecrow lesson 4). On V1.3 and later the
   // card only works with the switches on the back set to TF card (S1 = 1, S0 = 1).
